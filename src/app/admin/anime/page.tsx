@@ -7,7 +7,7 @@ import ImageViewer from "@/components/ImageViewer";
 import { createSupabaseBrowser } from "@/lib/supabaseAuth";
 import { uploadAdminImage } from "@/lib/upload-client";
 import { IMAGE_ACCEPT } from "@/lib/uploads";
-import { ANIME_COLUMNS, ANIME_STATUSES, animeSavePayload, browseAnime, normaliseAnime,
+import { ANIME_COLUMNS, ANIME_STATUSES, animeSavePayload, browseAnime, normaliseAnime, displayStatus,
   type AnimeDraft, type AnimeRow, type AnimeSort, type DbAnimeRow } from "@/lib/anime-management";
 import styles from "./page.module.css";
 
@@ -117,10 +117,12 @@ export default function AdminAnimePage() {
   async function save(draft: AnimeDraft) {
     if (!start(draft.id, "save")) return;
     try {
+      const original = rows.find(row => row.id === draft.id);
+      if (!original) throw new Error("Refresh to load the latest seasons.");
       const { data, error } = await supabase.from("anime").update(animeSavePayload(draft))
-        .eq("id", draft.id).select(ANIME_COLUMNS).maybeSingle();
+        .eq("id", draft.id).eq("total_seasons", original.total_seasons).select(ANIME_COLUMNS).maybeSingle();
       if (error) throw new Error(error.message);
-      if (!data) throw new Error("Anime was not saved. Refresh and check your access.");
+      if (!data) throw new Error("Anime was not saved. Refresh to check for a season update or an access change.");
       const saved = normaliseAnime(data as DbAnimeRow);
       setRows((previous) => previous.map((row) => row.id === saved.id ? saved : row));
       setDrafts((previous) => ({ ...previous, [saved.id]: makeDraft(saved) }));
@@ -192,7 +194,8 @@ export default function AdminAnimePage() {
           <option value="sort-order">Sort order</option><option value="status">Status</option>
         </select></label>
         <label>Status<select value={status} disabled={busy || loading} onChange={(event) => setStatus(event.target.value)}>
-          <option value="all">All</option>{ANIME_STATUSES.map((item) => <option key={item.value} value={item.value}>{item.label}</option>)}
+          <option value="all">All</option><option value="incomplete">Incomplete</option>
+          {ANIME_STATUSES.map((item) => <option key={item.value} value={item.value}>{item.label}</option>)}
         </select></label>
         <label className={styles.check}><input type="checkbox" checked={favoritesOnly} disabled={busy || loading}
           onChange={(event) => setFavoritesOnly(event.target.checked)} />Favorites only</label>
@@ -221,7 +224,8 @@ export default function AdminAnimePage() {
                   onView={() => setViewing({ src: row.coverUrl, alt: row.title || "Untitled anime" })} />
                 <div className={styles.overview}>
                   <h2>{row.favorite && <span className={styles.star} aria-label="Favorite">★ </span>}{row.title || "Untitled anime"}</h2>
-                  <span className={styles.badge}>{ANIME_STATUSES.find((item) => item.value === row.status)?.label ?? row.status}</span>
+                  <span className={styles.badge}>{displayStatus(row) === "incomplete" ? "Incomplete" :
+                    ANIME_STATUSES.find((item) => item.value === row.status)?.label ?? row.status}</span>
                   <p>{row.seasons_watched} / {row.total_seasons} seasons watched</p>
                   <p>Position {row.sortOrder}</p>
                   <dl className={styles.stats}><div><dt>Likes</dt><dd>{saved.likes}</dd></div><div><dt>Views</dt><dd>{saved.views}</dd></div></dl>
@@ -247,6 +251,13 @@ export default function AdminAnimePage() {
                       <label>Total seasons<input type="number" min={1} step={1} required value={draft.total_seasons} onChange={(event) => updateDraft(saved.id, "total_seasons", Number(event.target.value))} /></label>
                       <label>Sort order<input type="number" step={1} required value={draft.sortOrder} onChange={(event) => updateDraft(saved.id, "sortOrder", Number(event.target.value))} /></label>
                     </div>
+                    {displayStatus(draft) === "incomplete" && (
+                      <div className={styles.actions}>
+                        <button type="button" onClick={() => updateDraft(saved.id, "seasons_watched", draft.total_seasons)}>
+                          Mark complete ({draft.total_seasons}/{draft.total_seasons})
+                        </button>
+                      </div>
+                    )}
                     <label>Tags <span className={styles.muted}>(comma-separated)</span><input value={draft.tagsText} onChange={(event) => updateDraft(saved.id, "tagsText", event.target.value)} /></label>
                     <label>Notes<textarea rows={3} value={draft.notes} onChange={(event) => updateDraft(saved.id, "notes", event.target.value)} /></label>
                     <label>Replace cover<input className={styles.fileInput} type="file" accept={IMAGE_ACCEPT} onChange={(event) => {

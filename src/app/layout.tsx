@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import "./globals.css";
-import Link from "next/link";
-import Image from "next/image";
+import SiteNav from "./SiteNav";
+
 import { createSupabaseServer } from "@/lib/supabaseAuth";
 
 export const metadata: Metadata = {
@@ -20,14 +20,6 @@ export const metadata: Metadata = {
   },
 };
 
-const navItems = [
-  { href: "/", label: "Home" },
-  { href: "/food", label: "Food" },
-  { href: "/cars", label: "Cars" },
-  { href: "/anime", label: "Anime" },
-  { href: "/business", label: "Projects" },
-];
-
 export default async function RootLayout({
   children,
 }: {
@@ -44,56 +36,7 @@ export default async function RootLayout({
   return (
     <html lang="en">
       <body>
-        {/* Top navbar */}
-        <header className="top-nav">
-          <nav className="top-nav-inner">
-            <Link href="/" className="top-nav-logo">
-              <div
-                style={{
-                  position: "relative",
-                  width: 40,
-                  height: 40,
-                }}
-              >
-                <Image
-                  src="/rr-logo.png"
-                  alt="RR Logo"
-                  fill
-                  className="rounded-full"
-                />
-              </div>
-              <div>
-                <div className="top-nav-title">
-                  romanriv
-                  <span className="top-nav-title-accent">.com</span>
-                </div>
-                <div className="top-nav-subtitle">
-                  Food • Cars • Anime • Projects
-                </div>
-              </div>
-            </Link>
-
-            <ul className="top-nav-links">
-              {navItems.map((item) => (
-                <li key={item.href}>
-                  <Link href={item.href}>{item.label}</Link>
-                </li>
-              ))}
-
-              {/* Admin link – visible ONLY when logged in */}
-              {isAdmin && (
-                <li>
-                  <Link
-                    href="/admin"
-                    className="font-semibold text-sky-400 hover:text-sky-300"
-                  >
-                    Admin
-                  </Link>
-                </li>
-              )}
-            </ul>
-          </nav>
-        </header>
+        <SiteNav isAdmin={isAdmin} />
 
         {/* Page content */}
         <main>{children}</main>
@@ -101,8 +44,7 @@ export default async function RootLayout({
         {/* Footer */}
         <footer className="footer">
           <div className="footer-inner">
-            <span>© {new Date().getFullYear()} Roman Rivera</span>
-            <span>Built with Next.js • Personal playground</span>
+            <span>&copy; {new Date().getFullYear()} Roman Rivera</span>
           </div>
         </footer>
       </body>

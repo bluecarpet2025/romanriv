@@ -1,211 +1,75 @@
-// src/app/business/page.tsx
-export const metadata = {
-  title: "Projects | romanriv.com",
-};
+import shared from "@/components/PhotoCollection.module.css";
+import CodePreview from "../CodePreview";
+import styles from "./page.module.css";
+
+export const metadata = { title: "Projects | romanriv.com" };
+
+const projects = [
+  {
+    title: "Blackjack Game Dev",
+    summary: "A single-player blackjack game I'm building in Godot.",
+    notes: "I have a playable tournament now. I'm working on how the other players bet and how the controls feel. I've already spent more time thinking about where to put the buttons than I expected.",
+    icon: "M8 5h12v17H8zM5 18 2 3l12-2 .4 2M14 9l3 4-3 4-3-4z",
+  },
+  {
+    title: "Etsy",
+    summary: "I make menu templates and spreadsheets for small food businesses.",
+    notes: "Lately I've been working on tools for home bakers. One helps figure out what to charge for an order. Another keeps track of deposits, balances and how much the baker actually made.",
+    icon: "M3 10l2-6h14l2 6a3 3 0 0 1-6 0 3 3 0 0 1-6 0 3 3 0 0 1-6 0ZM5 14v7h14v-7M10 21v-5h4v5",
+  },
+  {
+    title: "Amazon KDP",
+    summary: "I design and publish guided journals and practical logbooks.",
+    notes: "Two of my recent projects were a journal based on a Bible verse and a vehicle maintenance log. They have very little in common, but I spent a lot of time on the same question for both. What would I actually write on this page?",
+    icon: "M12 6c-3-2-6-2-10-1v14c4-1 7-1 10 1 3-2 6-2 10-1V5c-4-1-7-1-10 1v14",
+  },
+  {
+    title: "Kiori Solutions",
+    summary: "I'm simplifying Kiori into a desktop app that works offline.",
+    notes: "I originally built Kiori as a web app for small food businesses. Now I'm going back through it and deciding what to keep. Figuring out what a recipe costs and what to charge for it is a good place to start.",
+    icon: "M3 19h18M4 16a8 8 0 0 1 16 0H4ZM12 8V5m-2 0h4",
+  },
+  {
+    title: "Business & Stock Research",
+    summary: "I use AI to help me research businesses for sale and stocks I follow.",
+    notes: "With a business, I want to know how much of it depends on the owner being there every day. With stocks, I want to know what's changed since I last looked. AI helps me sort through the reading and find what I need to check.",
+    icon: "M16 10a6.5 6.5 0 1 1-13 0 6.5 6.5 0 0 1 13 0ZM14 15l7 7M6 11l2-2 2 2 3-4",
+  },
+  {
+    title: "Personal Command Center",
+    summary: "PCC is the dashboard I built to keep track of all of this.",
+    notes: "I got tired of opening a bunch of different apps just to see what changed. I'm bringing my projects, research and finances together in one place so I can see what needs my attention.",
+    icon: "M3 3h7v10H3zM14 3h7v6h-7zM3 17h7v4H3zM14 13h7v8h-7z",
+  },
+];
 
 export default function ProjectsPage() {
   return (
-    <div className="page-shell-wide">
-      {/* Header */}
-      <header className="card">
-        <h1 className="text-xl font-bold tracking-tight text-slate-50">
-          Projects & Work in Progress
-        </h1>
-        <p className="mt-3 text-sm text-slate-300">
-          Ongoing notes on the things I&apos;m building behind the scenes:
-          tools for food businesses, small publishing experiments, and
-          automations that glue everything together.
-        </p>
-        <p className="mt-2 text-sm text-slate-400">
-          None of this is &quot;finished&quot; – this page is more of a dev
-          log than a polished portfolio. I update it as the projects move
-          forward.
-        </p>
+    <div className={shared.gallery}>
+      <header className={shared.intro}>
+        <div>
+          <span className={shared.kicker}>04 &nbsp; / &nbsp; Work in progress</span>
+          <h1>Projects</h1>
+          <p>
+            This is what I&apos;m working on when I&apos;m supposed to be
+            catching up on all that anime and learning Japanese.
+          </p>
+        </div>
+        <div aria-hidden="true" className={styles.banner}><CodePreview /></div>
       </header>
-
-      {/* Kiori Solutions */}
-      <section className="card mt-4 space-y-3">
-        <div className="flex items-baseline justify-between gap-3">
-          <div>
-            <h2 className="text-sm font-semibold text-slate-100">
-              Kiori Solutions
-            </h2>
-            <p className="mt-1 text-xs text-slate-400">
-              Inventory, costing, and clarity for small food businesses.
-            </p>
-          </div>
-          <span className="rounded-full bg-amber-500/10 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-amber-300">
-            Main focus
-          </span>
-        </div>
-
-        <div className="grid gap-4 md:grid-cols-2">
-          <div className="space-y-2 text-sm text-slate-300">
-            <p className="text-xs font-semibold uppercase tracking-wide text-slate-400">
-              What it is
-            </p>
-            <p>
-              A web app for solo owners and small teams who are tired of
-              spreadsheets. It tracks recipes, inventory, menu pricing, sales,
-              and expenses so it&apos;s easier to see where the money is
-              actually going.
-            </p>
-            <p>
-              The goal is to make &quot;real&quot; restaurant back office tools
-              available to people who are just getting started – food trucks,
-              cottage bakers, ghost kitchens, and small shops.
-            </p>
-          </div>
-
-          <div className="space-y-2 text-sm text-slate-300">
-            <p className="text-xs font-semibold uppercase tracking-wide text-slate-400">
-              Current status
-            </p>
-            <ul className="space-y-1 list-disc pl-4">
-              <li>Core data model in place (recipes, inventory, sales, costs).</li>
-              <li>Basic dashboards and reports working with real data.</li>
-              <li>Auth, multi-tenant setup, and demo mode wired up.</li>
-            </ul>
-
-            <p className="mt-3 text-xs font-semibold uppercase tracking-wide text-slate-400">
-              Next steps
-            </p>
-            <ul className="space-y-1 list-disc pl-4">
-              <li>Polish onboarding flow and demo experience.</li>
-              <li>Add more &quot;explain like a human&quot; tooltips & helpers.</li>
-              <li>Start a small private beta with a few real kitchens.</li>
-            </ul>
-          </div>
-        </div>
-      </section>
-
-      {/* Publishing / KDP */}
-      <section className="card mt-4 space-y-3">
-        <div className="flex items-baseline justify-between gap-3">
-          <div>
-            <h2 className="text-sm font-semibold text-slate-100">
-              Publishing &amp; KDP Experiments
-            </h2>
-            <p className="mt-1 text-xs text-slate-400">
-              Journals, planners, and faith-based content released through
-              Amazon KDP.
-            </p>
-          </div>
-        </div>
-
-        <div className="grid gap-4 md:grid-cols-2">
-          <div className="space-y-2 text-sm text-slate-300">
-            <p className="text-xs font-semibold uppercase tracking-wide text-slate-400">
-              What I&apos;m testing
-            </p>
-            <ul className="space-y-1 list-disc pl-4">
-              <li>Simple daily journals and planners.</li>
-              <li>Bible-quote notebooks and prayer journals.</li>
-              <li>Different interior layouts and cover styles.</li>
-            </ul>
-            <p>
-              The main goal here is less about &quot;the perfect book&quot; and
-              more about learning what types of products actually move and how
-              to design interiors that feel nice to use.
-            </p>
-          </div>
-
-          <div className="space-y-2 text-sm text-slate-300">
-            <p className="text-xs font-semibold uppercase tracking-wide text-slate-400">
-              Where it&apos;s going
-            </p>
-            <ul className="space-y-1 list-disc pl-4">
-              <li>Iterating on a few designs that sell consistently.</li>
-              <li>Cleaning up older interiors and retiring weak ideas.</li>
-              <li>Possibly connecting KDP data into Kiori-style analytics later.</li>
-            </ul>
-          </div>
-        </div>
-      </section>
-
-      {/* Automations */}
-      <section className="card mt-4 space-y-3">
-        <div className="flex items-baseline justify-between gap-3">
-          <div>
-            <h2 className="text-sm font-semibold text-slate-100">
-              Automations &amp; Tooling
-            </h2>
-            <p className="mt-1 text-xs text-slate-400">
-              n8n workflows, Pinterest + affiliate experiments, and other glue
-              pieces that help everything run with less manual work.
-            </p>
-          </div>
-        </div>
-
-        <div className="grid gap-4 md:grid-cols-2">
-          <div className="space-y-2 text-sm text-slate-300">
-            <p className="text-xs font-semibold uppercase tracking-wide text-slate-400">
-              Examples
-            </p>
-            <ul className="space-y-1 list-disc pl-4">
-              <li>
-                Amazon → Google Sheets → Pinterest flow for affiliate posts.
-              </li>
-              <li>
-                Image pipelines for resizing / optimizing food and anime art.
-              </li>
-              <li>
-                Personal finance &quot;mini-dashboard&quot; ideas using bank
-                exports and scripts.
-              </li>
-            </ul>
-          </div>
-
-          <div className="space-y-2 text-sm text-slate-300">
-            <p className="text-xs font-semibold uppercase tracking-wide text-slate-400">
-              Why it matters
-            </p>
-            <p>
-              Most of these aren&apos;t standalone products – they&apos;re
-              support systems. The goal is to take repetitive admin work
-              (uploading, tagging, logging) and hand it off to automations so I
-              can spend more time on design, code, and cooking.
-            </p>
-          </div>
-        </div>
-      </section>
-
-      {/* Tech stack / meta (optional little section) */}
-      <section className="card mt-4 space-y-3">
-        <h2 className="text-sm font-semibold text-slate-100">
-          Stack &amp; notes
-        </h2>
-        <p className="text-xs text-slate-400">
-          For anyone curious about the nerdy side.
-        </p>
-        <div className="mt-2 grid gap-4 md:grid-cols-3 text-xs text-slate-300">
-          <div className="space-y-1">
-            <p className="font-semibold text-slate-200">Web</p>
-            <ul className="space-y-1 list-disc pl-4">
-              <li>Next.js app router</li>
-              <li>Tailwind CSS</li>
-              <li>Vercel for hosting</li>
-            </ul>
-          </div>
-          <div className="space-y-1">
-            <p className="font-semibold text-slate-200">Backend &amp; data</p>
-            <ul className="space-y-1 list-disc pl-4">
-              <li>Supabase for PostgreSQL and auth</li>
-              <li>Cloudflare R2 for media storage</li>
-              <li>Row-level security for multi-tenant data</li>
-              <li>SQL views for reports &amp; dashboards</li>
-            </ul>
-          </div>
-          <div className="space-y-1">
-            <p className="font-semibold text-slate-200">Misc</p>
-            <ul className="space-y-1 list-disc pl-4">
-              <li>n8n for automations</li>
-              <li>Canva &amp; other tools for covers / graphics</li>
-              <li>Lots of experiments, very few things &quot;final&quot;</li>
-            </ul>
-          </div>
-        </div>
-      </section>
+      <div className={shared.collection}>
+        {projects.map(({ title, summary, notes, icon }) => (
+          <details className={styles.entry} key={title}>
+            <summary>
+              <svg aria-hidden="true" viewBox="0 0 24 24"><path d={icon} /></svg>
+              <h2>{title}</h2>
+              <span>{summary}</span>
+              <span aria-hidden="true" className={styles.toggle} />
+            </summary>
+            <p className={styles.notes}>{notes}</p>
+          </details>
+        ))}
+      </div>
     </div>
   );
 }

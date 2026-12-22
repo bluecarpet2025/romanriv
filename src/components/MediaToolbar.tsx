@@ -6,6 +6,7 @@ import styles from "./MediaToolbar.module.css";
 
 type Option = { value: string; label: string };
 type Props = {
+  className?: string;
   search: string;
   onSearchChange: (value: string) => void;
   searchPlaceholder: string;
@@ -26,7 +27,7 @@ type Props = {
 export default function MediaToolbar(props: Props) {
   const id = useId();
   return (
-    <div className={styles.toolbar} role="region" aria-label="Media browsing controls">
+    <div className={props.className ?? styles.toolbar} role="region" aria-label="Media browsing controls">
       <label className={styles.search} htmlFor={`${id}-search`}>Search
         <input id={`${id}-search`} type="search" value={props.search} placeholder={props.searchPlaceholder}
           onChange={(event) => props.onSearchChange(event.target.value)} />

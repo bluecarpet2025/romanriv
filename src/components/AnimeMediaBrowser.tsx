@@ -1,48 +1,81 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import { ANIME_SORT_OPTIONS, browseMedia, type MediaSort } from "@/lib/media-browsing";
-import { ANIME_STATUSES } from "@/lib/anime-management";
-import AnimeMediaGrid, { type PublicAnimeRow } from "./AnimeMediaGrid";
+import { displayStatus, type AnimeRow } from "@/lib/anime-management";
+import { animeShelves, seasonText, shelves, type AnimeCounts } from "@/lib/anime-display";
+import { ANIME_SORT_OPTIONS, type MediaSort } from "@/lib/media-browsing";
+import { changeMediaCounter } from "@/lib/media-counters";
+import AnimeMediaGrid from "./AnimeMediaGrid";
 import MediaToolbar from "./MediaToolbar";
-import styles from "./PublicMedia.module.css";
+import ImageViewer from "./ImageViewer";
+import shared from "./PhotoCollection.module.css";
+import styles from "./Anime.module.css";
 
-const fields = (row: PublicAnimeRow) => ({ title: row.title, tags: row.tags, likes: row.likes, views: row.views,
-  sortOrder: row.sortOrder, status: row.status, favorite: row.favorite });
-
-export default function AnimeMediaBrowser({ rows }: { rows: PublicAnimeRow[] }) {
+export default function AnimeMediaBrowser({ rows }: { rows: AnimeRow[] }) {
   const [search, setSearch] = useState("");
   const [sort, setSort] = useState<MediaSort>("sort-order");
   const [status, setStatus] = useState("all");
   const [favoritesOnly, setFavoritesOnly] = useState(false);
-  const { sortedItems, visibleItems } = useMemo(() => browseMedia(rows, { search, sort, status, favoritesOnly }, fields), [rows, search, sort, status, favoritesOnly]);
-  const visibleIds = new Set(visibleItems.map((row) => row.id));
-  const sections = [
-    { id: "watching", title: "Currently watching", description: "Shows I’m actively working through.", rows: sortedItems.filter((a) => a.status === "watching") },
-    { id: "planned", title: "Planned", description: "On the radar, just not started yet.", rows: sortedItems.filter((a) => a.status === "planned") },
-    { id: "completed", title: "Completed", description: "Finished shows.", rows: sortedItems.filter((a) => a.status === "watched") },
-    { id: "other", title: "Other", description: "On hold, dropped, and everything in between.", rows: sortedItems.filter((a) => !["watching", "watched", "planned"].includes(a.status)) },
-  ];
+  const [selected, setSelected] = useState<string | null>(null);
+  const [counts, setCounts] = useState<AnimeCounts>({});
+  const [ordering, setOrdering] = useState<AnimeCounts>({});
+
+  // Keep the viewer in the same order as the filtered shelves, even after a view.
+  const { sections, ordered } = useMemo(() => animeShelves(rows,
+    { search, sort, status, favoritesOnly }, ordering), [rows, search, sort, status, favoritesOnly, ordering]);
+  const index = ordered.findIndex(row => row.id === selected);
+  const current = ordered[index];
+
+  function open(row: AnimeRow) {
+    const { id, coverUrl, views } = row;
+    if (id === selected) return;
+    setSelected(id);
+    if (!coverUrl) return;
+    void changeMediaCounter("anime", "view", id).then(value => {
+      setCounts(prev => ({ ...prev, [id]: { ...prev[id], views: Math.max(prev[id]?.views ?? views, value) } }));
+    }).catch(error => console.warn("Could not record anime view", error));
+  }
+
+  function step(delta: number) {
+    if (current && ordered.length > 1) open(ordered[(index + delta + ordered.length) % ordered.length]);
+  }
+
   return (
-    <div className={styles.browser}>
-      <MediaToolbar search={search} onSearchChange={setSearch} searchPlaceholder="Title or tags"
-        sort={sort} onSortChange={setSort} sortOptions={ANIME_SORT_OPTIONS}
-        filter={{ label: "Status", value: status, options: [{ value: "all", label: "All" }, ...ANIME_STATUSES], onChange: setStatus }}
-        favorites={{ value: favoritesOnly, onChange: setFavoritesOnly }} visibleCount={visibleItems.length} totalCount={rows.length} noun="anime"
+    <div className={shared.collection}>
+      <MediaToolbar className={`${shared.tools} ${styles.filters}`} search={search} onSearchChange={setSearch}
+        searchPlaceholder="Title, tags, or notes" sort={sort} sortOptions={ANIME_SORT_OPTIONS}
+        onSortChange={value => { setSort(value); setOrdering(counts); }}
+        filter={{ label: "Status", value: status, options: [{ value: "all", label: "All" }, ...shelves], onChange: setStatus }}
+        favorites={{ value: favoritesOnly, onChange: setFavoritesOnly }}
+        visibleCount={ordered.length} totalCount={rows.length} noun="titles"
         onReset={() => { setSearch(""); setSort("sort-order"); setStatus("all"); setFavoritesOnly(false); }} />
-      {sections.map((section) => {
-        const count = section.rows.filter((row) => visibleIds.has(row.id)).length;
-        return (
-          <section key={section.id} className={styles.section} hidden={count === 0} aria-labelledby={`${section.id}-heading`}>
-            <div className={styles.sectionHeader}>
-              <h2 id={`${section.id}-heading`}>{section.title} <span className={styles.count}>{count}</span></h2>
-              <p>{section.description}</p>
+      {sections.map(section => (
+        <section key={section.value} className={styles.section} aria-labelledby={`${section.value}-heading`}>
+          <h2 id={`${section.value}-heading`}>{section.label} <span>{section.rows.length}</span></h2>
+          <AnimeMediaGrid rows={section.rows} counts={counts} onOpen={open}
+            onLike={(id, likes) => setCounts(prev => ({ ...prev, [id]: { ...prev[id], likes } }))} />
+        </section>
+      ))}
+      {!ordered.length && <p role="status">{rows.length ? "No matches. Try a different search or reset the filters." : "The watchlist is empty."}</p>}
+      {current && (
+        <ImageViewer src={current.coverUrl} alt={current.title} onStep={step}
+          onClose={() => setSelected(null)} className={shared.viewer}>
+          <div className={shared.details}>
+            <div key={current.id} aria-live="polite">
+              <h2>{current.favorite && <span className={styles.star} aria-label="Favorite" role="img">★ </span>}{current.title}</h2>
+              <span>{shelves.find(s => s.value === displayStatus(current))?.label ?? current.status}
+                {" · "}{seasonText(current)}{" · "}{counts[current.id]?.views ?? current.views} views</span>
+              {current.notes && <p className={styles.notes}>{current.notes}</p>}
+              <p>{current.tags.join(" · ") || "No tags yet"}</p>
             </div>
-            <AnimeMediaGrid rows={section.rows} visibleIds={visibleIds} />
-          </section>
-        );
-      })}
-      {visibleItems.length === 0 ? <p className={styles.empty}>{rows.length ? "No anime match these filters. Try another search or reset the controls." : "The watchlist is empty for now. Check back for the first title."}</p> : null}
+            <div className={shared.controls}>
+              <button type="button" aria-label="Previous anime" disabled={ordered.length < 2} onClick={() => step(-1)}>←</button>
+              {index + 1} / {ordered.length}
+              <button type="button" aria-label="Next anime" disabled={ordered.length < 2} onClick={() => step(1)}>→</button>
+            </div>
+          </div>
+        </ImageViewer>
+      )}
     </div>
   );
 }

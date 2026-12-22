@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { animeSavePayload, browseAnime, normaliseAnime, type AnimeDraft, type AnimeRow } from "@/lib/anime-management";
 
 const row = (id: string, title: string, status = "planned", favorite = false, sortOrder = 0): AnimeRow => ({
-  id, title, status, favorite, sortOrder, total_seasons: 1, seasons_watched: 0,
+  id, title, status, favorite, sortOrder, total_seasons: 1, seasons_watched: status === "watched" ? 1 : 0,
   tags: [], notes: "", likes: 3, views: 9, coverUrl: "https://media.example/cover.jpg",
 });
 const rows = [row("a", "Zebra", "watched", true, 2), row("b", "alpha", "watching", true, 1), row("c", "Beta", "planned", false, 3)];

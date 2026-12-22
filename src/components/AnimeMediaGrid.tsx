@@ -1,74 +1,55 @@
 "use client";
 
-import { AnimeLikeButton } from "./AnimeLikeButton";
-import { MediaTags } from "./PhotoMediaGrid";
-import PublicMediaImage from "./PublicMediaImage";
-import { useMediaViews } from "./useMediaCounters";
-import styles from "./PublicMedia.module.css";
+import Image from "next/image";
+import { useState } from "react";
+import type { AnimeRow } from "@/lib/anime-management";
+import { seasonText, type AnimeCounts } from "@/lib/anime-display";
+import { useMediaLike } from "./useMediaCounters";
+import styles from "./Anime.module.css";
 
-export type PublicAnimeRow = {
-  id: string;
-  title: string;
-  favorite: boolean;
-  status: string;
-  total_seasons: number;
-  seasons_watched: number;
-  notes: string | null;
-  tags: string[];
-  likes: number;
-  views: number;
-  sortOrder: number;
-  coverUrl: string | null;
+type Props = {
+  rows: AnimeRow[];
+  counts: AnimeCounts;
+  onOpen: (row: AnimeRow) => void;
+  onLike: (id: string, likes: number) => void;
 };
 
-const statusLabels: Record<string, string> = {
-  watching: "Watching",
-  watched: "Completed",
-  planned: "Planned",
-  "on-hold": "On hold",
-  dropped: "Dropped",
-};
+function AnimeCard({ row, onOpen, onLike }: Pick<Props, "onOpen" | "onLike"> & { row: AnimeRow }) {
+  const [failed, setFailed] = useState(false);
+  const { liked, likes, toggle, loading, hydrated } = useMediaLike("anime", row.id, row.likes,
+    count => onLike(row.id, count));
 
-function AnimeMediaCard({ row, hidden }: { row: PublicAnimeRow; hidden: boolean }) {
-  const { views, onOpen } = useMediaViews("anime", String(row.id), row.views);
   return (
-        <article className={styles.card} hidden={hidden}>
-          <PublicMediaImage src={row.coverUrl} alt={row.title} poster onOpen={onOpen} />
-          <div className={styles.content}>
-            <div className={styles.titleRow}>
-              <h3 className={styles.cardTitle}>{row.title}</h3>
-              {row.favorite ? <span className={styles.favorite} aria-label="Favorite">★</span> : null}
-            </div>
-            <span className={`${styles.status} ${row.status === "watching" ? styles.watching : ""}`}>
-              {statusLabels[row.status] ?? row.status}
-            </span>
-            <p className={styles.seasons}>
-              <strong>{row.seasons_watched} / {row.total_seasons}</strong> seasons watched
-            </p>
-            <MediaTags tags={row.tags} />
-            {row.notes ? (
-              <details className={styles.notes}>
-                <summary>Notes</summary>
-                <p>{row.notes}</p>
-              </details>
-            ) : null}
-            <div className={styles.stats}>
-              <AnimeLikeButton animeId={row.id} initialLikes={row.likes} />
-              <span className={styles.views} aria-label={`${views} views`}>
-                <span aria-hidden="true">👁</span> {views}<span>views</span>
-              </span>
-            </div>
-          </div>
-        </article>
+    <article>
+      <button type="button" className={styles.poster} onClick={() => onOpen(row)}
+        aria-label={`View details: ${row.title}`} aria-haspopup="dialog">
+        {row.coverUrl && !failed ? (
+          <Image src={row.coverUrl} alt={row.title} fill onError={() => setFailed(true)}
+            sizes="(max-width: 540px) 45vw, (max-width: 760px) 30vw, (max-width: 1000px) 22vw, (max-width: 1230px) 18vw, 220px" />
+        ) : <span>{failed ? "Cover unavailable" : "No cover yet"}</span>}
+      </button>
+      <h3>
+        {row.favorite && <span role="img" aria-label="Favorite" className={styles.star}>★ </span>}
+        {row.title}
+      </h3>
+      <div className={styles.stats}>
+        <span>{seasonText(row)}</span>
+        <button type="button" disabled={!hydrated || loading} aria-pressed={liked} onClick={toggle}
+          aria-label={`${liked ? "Unlike" : "Like"} ${row.title}, ${likes} likes`}>
+          <svg aria-hidden="true" viewBox="0 0 24 24" fill={liked ? "currentColor" : "none"} stroke="currentColor" strokeWidth="1.5">
+            <path d="M12 21 3.5 12.4C-2 6.6 6.5-1 12 5.6 17.5-1 26 6.6 20.5 12.4Z" />
+          </svg>
+          {likes}
+        </button>
+      </div>
+    </article>
   );
 }
 
-export default function AnimeMediaGrid({ rows, visibleIds }: { rows: PublicAnimeRow[]; visibleIds?: ReadonlySet<string> }) {
+export default function AnimeMediaGrid({ rows, counts, onLike, onOpen }: Props) {
   return (
-    <div className={styles.animeGrid}>
-      {rows.map((row) => (
-        <AnimeMediaCard key={row.id} row={row} hidden={visibleIds ? !visibleIds.has(row.id) : false} />
-      ))}
+    <div className={styles.grid}>
+      {rows.map(row => <AnimeCard key={row.id} row={{ ...row, ...counts[row.id] }} onOpen={onOpen} onLike={onLike} />)}
     </div>
   );
 }

@@ -7,18 +7,7 @@ const subscribe = () => () => {};
 const clientSnapshot = () => true;
 const serverSnapshot = () => false;
 
-export function useMediaViews(kind: MediaKind, id: string, initialViews: number) {
-  const [views, setViews] = useState(initialViews);
-  function onOpen() {
-    void changeMediaCounter(kind, "view", id).then((value) => {
-      // Rapid close/reopen requests may finish out of order; views only increase.
-      setViews((previous) => Math.max(previous, value));
-    }).catch((error) => console.warn("Could not record image view", error));
-  }
-  return { views, onOpen };
-}
-
-export function useMediaLike(kind: MediaKind, id: string, initialLikes: number) {
+export function useMediaLike(kind: MediaKind, id: string, initialLikes: number, onConfirmed?: (count: number) => void) {
   const hydrated = useSyncExternalStore(subscribe, clientSnapshot, serverSnapshot);
   const rememberedLike = useSyncExternalStore(subscribe, () => readVisitorLike(kind, id), serverSnapshot);
   const [likes, setLikes] = useState(initialLikes);
@@ -37,7 +26,9 @@ export function useMediaLike(kind: MediaKind, id: string, initialLikes: number) 
     setLikes(Math.max(0, previousLikes + (nextLiked ? 1 : -1)));
     writeVisitorLike(kind, id, nextLiked);
     try {
-      setLikes(await changeMediaCounter(kind, "like", id, nextLiked ? 1 : -1));
+      const count = await changeMediaCounter(kind, "like", id, nextLiked ? 1 : -1);
+      setLikes(count);
+      onConfirmed?.(count);
     } catch (error) {
       setLikes(previousLikes);
       setLikedOverride(previousLiked);

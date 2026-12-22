@@ -5,16 +5,6 @@ const rawUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
 const anonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
 const r2PublicBaseUrl = process.env.NEXT_PUBLIC_R2_PUBLIC_BASE_URL?.replace(/\/+$/, "");
 
-// Debug: log exactly what Next.js sees from your env
-console.log(
-  "[supabase] NEXT_PUBLIC_SUPABASE_URL =",
-  JSON.stringify(rawUrl)
-);
-console.log(
-  "[supabase] NEXT_PUBLIC_SUPABASE_ANON_KEY length =",
-  anonKey ? anonKey.length : "MISSING"
-);
-
 if (!rawUrl || !anonKey) {
   throw new Error(
     "Missing NEXT_PUBLIC_SUPABASE_URL or NEXT_PUBLIC_SUPABASE_ANON_KEY"

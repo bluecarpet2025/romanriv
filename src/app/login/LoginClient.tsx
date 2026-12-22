@@ -7,7 +7,8 @@ import { createSupabaseBrowser } from "@/lib/supabaseAuth";
 export default function LoginClient() {
   const router = useRouter();
   const params = useSearchParams();
-  const nextPath = params.get("next") || "/admin";
+  const destination = params.get("next") ?? "";
+  const nextPath = /^\/(?:admin(?:\/[\w-]+)*|photos)\/?$/.test(destination) ? destination : "/admin";
 
   const supabase = useMemo(() => createSupabaseBrowser(), []);
 
@@ -82,4 +83,3 @@ export default function LoginClient() {
     </section>
   );
 }
- 

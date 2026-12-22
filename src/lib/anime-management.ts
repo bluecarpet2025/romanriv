@@ -49,15 +49,21 @@ export function normaliseAnime(row: DbAnimeRow): AnimeRow {
   };
 }
 
+// A release changes availability. Only the owner changes watch history.
+export function displayStatus(row: AnimeRow) {
+  return row.status === "watched" && row.seasons_watched < row.total_seasons
+    ? "incomplete" : row.status;
+}
+
 export function browseAnime(rows: AnimeRow[], search: string, status: string, favoritesOnly: boolean, sort: AnimeSort) {
   const query = search.trim().toLocaleLowerCase();
   const byTitle = (a: AnimeRow, b: AnimeRow) => a.title.localeCompare(b.title, undefined, { sensitivity: "base", numeric: true }) || a.id.localeCompare(b.id);
   return rows.filter((row) => row.title.toLocaleLowerCase().includes(query) &&
-    (status === "all" || row.status === status) && (!favoritesOnly || row.favorite))
+    (status === "all" || displayStatus(row) === status) && (!favoritesOnly || row.favorite))
     .sort((a, b) => {
       if (sort === "title-asc") return byTitle(a, b);
       if (sort === "title-desc") return byTitle(b, a);
-      if (sort === "status") return a.status.localeCompare(b.status) || byTitle(a, b);
+      if (sort === "status") return displayStatus(a).localeCompare(displayStatus(b)) || byTitle(a, b);
       return a.sortOrder - b.sortOrder || byTitle(a, b);
     });
 }

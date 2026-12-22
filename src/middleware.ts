@@ -8,11 +8,6 @@ const anonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
 const supabaseUrl = rawUrl ? rawUrl.replace(/\/$/, "") : "";
 
 export async function middleware(req: NextRequest) {
-  // Only protect /admin routes
-  if (!req.nextUrl.pathname.startsWith("/admin")) {
-    return NextResponse.next();
-  }
-
   if (!supabaseUrl || !anonKey) {
     // Fail closed: if env vars missing, block admin.
     const url = req.nextUrl.clone();
@@ -20,7 +15,7 @@ export async function middleware(req: NextRequest) {
     return NextResponse.redirect(url);
   }
 
-  let res = NextResponse.next();
+  const res = NextResponse.next();
 
   const supabase = createServerClient(supabaseUrl, anonKey, {
     cookies: {
@@ -64,5 +59,5 @@ export async function middleware(req: NextRequest) {
 }
 
 export const config = {
-  matcher: ["/admin/:path*"],
+  matcher: ["/admin/:path*", "/photos"],
 };

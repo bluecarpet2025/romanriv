@@ -1,5 +1,8 @@
 // src/app/photos/page.tsx
+import Image from "next/image";
 import { supabase, getMediaPublicUrl } from "@/lib/supabase";
+
+export const dynamic = "force-dynamic";
 
 export const metadata = {
   title: "Photos | Admin | romanriv.com",
@@ -58,7 +61,10 @@ export default async function PhotosAdminPage() {
               >
                 {/* Thumbnail – capped size */}
                 <div className="w-full h-40 rounded-md overflow-hidden bg-slate-950 flex items-center justify-center">
-                  <img
+                  <Image
+                    width={400}
+                    height={160}
+                    style={{ width: "100%", height: 160, objectFit: "contain" }}
                     src={getMediaPublicUrl(p.image_path)}
                     alt={p.title || "Photo"}
                     className="max-h-full max-w-full object-contain"
