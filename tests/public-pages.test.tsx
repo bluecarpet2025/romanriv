@@ -32,10 +32,12 @@ it.each(["/photos", "/admin", "/admin/photos/manage", "/admin/anime"])("routes %
   expect(matches({ config, url })).toBe(true);
 });
 
-it("connects the four home links and renders six expandable projects", () => {
+it("connects the four home links and shows Selsia as the seventh expandable project", () => {
   const home = render(<Home />);
   for (const url of routes.slice(1)) expect(home).toContain('href="' + url + '"');
-  expect(render(<Projects />).match(/<details/g)).toHaveLength(6);
+  const entries = render(<Projects />).split("<details").slice(1);
+  expect(entries).toHaveLength(7);
+  expect(entries[6]).toContain("<h2>Selsia</h2>");
 });
 
 it.each([Food, Cars])("renders one batch, a remaining count and a distinct error state", Collection => {

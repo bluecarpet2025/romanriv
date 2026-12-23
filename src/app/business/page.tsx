@@ -41,6 +41,12 @@ const projects = [
     notes: "I got tired of opening a bunch of different apps just to see what changed. I'm bringing my projects, research and finances together in one place so I can see what needs my attention.",
     icon: "M3 3h7v10H3zM14 3h7v6h-7zM3 17h7v4H3zM14 13h7v8h-7z",
   },
+  {
+    title: "Selsia",
+    summary: "I'm writing a series of connected stories set in a fantasy world of my own.",
+    notes: "I put Selsia aside for a while. Now I'm back to figuring out things like what happens to the rest of the garden if someone uses magic to grow a single piece of fruit. Yes, it matters.",
+    icon: "M15 3a9 9 0 1 0 6 14A10 10 0 0 1 15 3ZM19 3v6m-3-3h6M5 3v4M3 5h4",
+  },
 ];
 
 export default function ProjectsPage() {
